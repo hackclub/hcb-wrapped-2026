@@ -124,12 +124,12 @@ export default function HcbWrapped({ data }: { data: WrappedData }) {
           >
             <h2 style={{ fontSize: "2.3rem" }}>🏦 🎁 🎉</h2>
             <h1 style={{ fontSize: "2.7rem" }}>
-              Welcome to <br /> Wrapped 2025
+              Welcome to <br /> Wrapped 2026
             </h1>
             <div>
               Your HCB year in review is now available! It's also open source{" "}
               <a
-                href="https://github.com/hackclub/hcb-wrapped-2025"
+                href="https://github.com/hackclub/hcb-wrapped-2026"
                 target="_blank"
               >
                 on Github
