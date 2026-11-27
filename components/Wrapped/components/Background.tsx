@@ -15,7 +15,7 @@ export default function Background({
     background: url("${
       desktopPatternImage
         ? desktopPatternImage
-        : "https://hc-cdn.hel1.your-objectstorage.com/s/v3/f5e47199e3fbe284_group_5__3_.png"
+        : "https://cdn.hackclub.com/019c256a-3f7f-7009-a90b-ba8a67d7e32f/group_5__3_.png"
     }"), linear-gradient(rgba(5,0,0,0.10), rgba(5,0,0,0.10));
     color: white;
     z-index: 5;

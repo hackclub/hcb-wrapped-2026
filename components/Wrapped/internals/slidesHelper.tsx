@@ -5,9 +5,16 @@ import { generateSlidesOrder } from "../slides";
 import Stories from "react-insta-stories";
 import { Action, Story } from "react-insta-stories/dist/interfaces";
 import useViewport from "../hooks/useViewport";
-import Icon from "@hackclub/icons";
+import * as HackClubIcons from "@hackclub/icons";
 import OnePager from "../components/One";
 import { useToPng } from "@hugocxl/react-to-image";
+
+// @hackclub/icons 0.2's CommonJS entry re-exports its ESM build without
+// `__esModule`, so our compiled `require` gets `{ default: Icon }` one level
+// deeper than usual. Unwrap it, whichever shape we get.
+const iconsDefault: any = (HackClubIcons as any).default;
+const Icon: typeof import("@hackclub/icons").default =
+  iconsDefault?.default ?? iconsDefault;
 
 export interface SlideProps {
   data: WrappedData;

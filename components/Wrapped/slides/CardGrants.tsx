@@ -32,7 +32,7 @@ export default function CardGrants({ data }: SlideProps) {
 }
 
 CardGrants.config = {
-bgImage: `url("https://hc-cdn.hel1.your-objectstorage.com/s/v3/063ae8f00df1ac16_frame_1__20_.svg")`,
+bgImage: `url("https://cdn.hackclub.com/019c2575-502a-7d21-9afb-fa21aebf33d9/frame_1__20_.svg")`,
   duration: 10_000,
   skipSlide: (data) =>
     data.individual.cardGrantAmount == 0

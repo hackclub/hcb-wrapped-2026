@@ -72,10 +72,10 @@ export function useTimedValue<T>(
 export default function Start({ data, isPaused }: SlideProps) {
   const snowflake1 = document.createElement("img");
   snowflake1.src =
-    "https://hc-cdn.hel1.your-objectstorage.com/s/v3/9010ca6554b6a5f8_group_1__18_.png";
+    "https://cdn.hackclub.com/019c2575-472e-703f-8b90-5a3fd1f970ae/group_1__18_.png";
   const snowflake2 = document.createElement("img");
   snowflake2.src =
-    "https://hc-cdn.hel1.your-objectstorage.com/s/v3/4cae33853ac85b21_group_2__11_.png";
+    "https://cdn.hackclub.com/019c2575-5021-728c-84de-09351745ea1f/group_2__11_.png";
   const images = [snowflake1, snowflake2];
 
   const snowflakeSpeed = useTimedValue(
@@ -114,7 +114,7 @@ export default function Start({ data, isPaused }: SlideProps) {
       }}
     >
       <h2 {...$.title({ animate$fadeIn: [], marginBottom: $.s3 })}>🏦 🎁 🎉</h2>
-      <h1 {...$.title({ animate$fadeIn: [] })}>Wrapped 2025</h1>
+      <h1 {...$.title({ animate$fadeIn: [] })}>Wrapped 2026</h1>
       <p
         {...$.lead({
           animate$fadeIn: {
@@ -126,7 +126,7 @@ export default function Start({ data, isPaused }: SlideProps) {
           marginBottom: $.s1
         })}
       >
-        Welcome {firstName}; 2025 was a big year on HCB for you.{" "}
+        Welcome {firstName}; 2026 was a big year on HCB for you.{" "}
         {spentNothing ? (
           <>
             <br />

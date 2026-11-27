@@ -32,8 +32,8 @@ export default function Reimbursements({ data }: SlideProps) {
 }
 
 Reimbursements.config = {
-bgImage: `url("https://hc-cdn.hel1.your-objectstorage.com/s/v3/9b9c70dcf125e2a933093579ed91ebc5cdcc8005_frame_3__1_.svg")`,
-cache: () => ["https://hc-cdn.hel1.your-objectstorage.com/s/v3/9b9c70dcf125e2a933093579ed91ebc5cdcc8005_frame_3__1_.svg"],
+bgImage: `url("https://cdn.hackclub.com/019c2573-2235-7f9b-af5e-ec2a3e054ff1/9b9c70dcf125e2a933093579ed91ebc5cdcc8005_frame_3__1_.svg")`,
+cache: () => ["https://cdn.hackclub.com/019c2573-2235-7f9b-af5e-ec2a3e054ff1/9b9c70dcf125e2a933093579ed91ebc5cdcc8005_frame_3__1_.svg"],
   duration: 10_000,
   skipSlide: (data) =>
     data.individual.reimbursementAmount == 0

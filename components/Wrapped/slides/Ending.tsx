@@ -60,9 +60,9 @@ export default function Ending({ data }: SlideProps) {
 }
 
 Ending.config = {
-  bgImage: `linear-gradient(rgba(37,36,41,0.5) 0%, rgba(37,36,41,0.85) 75%), url(https://hc-cdn.hel1.your-objectstorage.com/s/v3/15e698979c3f92d7_image_2__11_.png)`,
+  bgImage: `linear-gradient(rgba(37,36,41,0.5) 0%, rgba(37,36,41,0.85) 75%), url(https://cdn.hackclub.com/019c2575-537a-7c7e-b055-cafb6995c0cb/image_2__11_.png)`,
   cache: (data) => [
-    "https://hc-cdn.hel1.your-objectstorage.com/s/v3/15e698979c3f92d7_image_2__11_.png"
+    "https://cdn.hackclub.com/019c2575-537a-7c7e-b055-cafb6995c0cb/image_2__11_.png"
   ],
   duration: 3000
 } satisfies SlideOptions;
