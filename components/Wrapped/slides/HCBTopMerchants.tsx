@@ -35,12 +35,12 @@ const additionalData: {
     name: "Sticker Mule"
   },
   FIRST: {
-    image: "https://hc-cdn.hel1.your-objectstorage.com/s/v3/f7a165f4bbb29e4a_image__167_.png",
+    image: "https://cdn.hackclub.com/019c2575-646f-7a0d-a399-e624428f5763/image__167_.png",
     color: $.red,
     name: "FIRST Robotics"
   },
   BT: {
-    image: "https://hc-cdn.hel1.your-objectstorage.com/s/v3/be3e0c394c25ae1e_image__168_.png",
+    image: "https://cdn.hackclub.com/019c2576-2223-7ee0-9fa8-218557cee7c0/image__168_.png",
     color: $.orange,
     name: "REV Robotics"
   },
@@ -59,12 +59,12 @@ const additionalData: {
     name: "goBILDA"
   },
   AndyMark: {
-    image: "https://hc-cdn.hel1.your-objectstorage.com/s/v3/06fb2587f964812a_image_2__10_.png",
+    image: "https://cdn.hackclub.com/019c2575-537d-73ac-bb1a-c949dba7ab8c/image_2__10_.png",
     color: "#2E3192",
     name: "AndyMark"
   },
   JLCPCB:{
-    image: "https://hc-cdn.hel1.your-objectstorage.com/s/v3/82d19e9f1f527974_jlcpcb.png",
+    image: "https://cdn.hackclub.com/019c2575-81f6-72ae-b0c1-9637c08370d0/jlcpcb.png",
     color: "#2B8CED",
     name: "JLCPCB"
   }
