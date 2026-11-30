@@ -6,7 +6,18 @@ import Background from "../components/Background";
 import HCBStat from "../components/HCBStat";
 import CountUp from "react-countup";
 import { prettifyCategory } from "./HCBTopMerchants";
-const longestConsecutiveDates = (dates) => Math.max(...dates.sort((a, b) => new Date(a) - new Date(b)).reduce((acc, curr, i, arr) => (i > 0 && new Date(curr) - new Date(arr[i - 1]) === 86400000 ? acc[acc.length - 1]++ : acc.push(1), acc), []));
+const DAY_MS = 86_400_000;
+
+// Length of the longest run of consecutive calendar days in `dates`.
+const longestConsecutiveDates = (dates: string[]): number => {
+  const times = dates.map((d) => new Date(d).getTime()).sort((a, b) => a - b);
+  const runs = times.reduce<number[]>((acc, curr, i, arr) => {
+    if (i > 0 && curr - arr[i - 1] === DAY_MS) acc[acc.length - 1]++;
+    else acc.push(1);
+    return acc;
+  }, []);
+  return Math.max(...runs);
+};
 
 const shape = [
   {

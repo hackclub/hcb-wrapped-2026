@@ -142,7 +142,14 @@ export default {
         spendingByMerchant: {
             "AMAZON.COM": 99990,
             "Covenant Hills Christian Campground": 1
-        }
+        },
+        cardGrantCount: 0,
+        cardGrantAmount: 0,
+        reimbursementCount: 0,
+        reimbursementAmount: 0,
+        wiseTransferCount: 0,
+        wiseTransferAmount: 0,
+        bestFriend: null
     },
     organizations: {
         hq: {
@@ -192,6 +199,7 @@ export default {
             "AMAZON.COM": 99990,
             "Covenant Hills Christian Campground": 1
         },
+        merchantCount: 0,
         spendingByDate: {
             "01-01-2026": 0
         }
@@ -515,7 +523,26 @@ export function generateTestData() {
         spendingByDate: generateSpendingByDate(totalMoneySpent),
         spendingByLocation: generateSpendingByLocation(totalMoneySpent),
         spendingByCategory: generateSpendingByCategory(totalMoneySpent),
-        spendingByMerchant: generateSpendingByMerchant(totalMoneySpent)
+        spendingByMerchant: generateSpendingByMerchant(totalMoneySpent),
+        // Each of these slides is skipped when its numbers are zero or null, so
+        // leave some of them empty to exercise both paths.
+        ...(Math.random() > 0.5
+            ? { cardGrantCount: getRandomArbitrary(1, 20), cardGrantAmount: getRandomArbitrary(1000, 500000) }
+            : { cardGrantCount: 0, cardGrantAmount: 0 }),
+        ...(Math.random() > 0.5
+            ? { reimbursementCount: getRandomArbitrary(1, 40), reimbursementAmount: getRandomArbitrary(1000, 300000) }
+            : { reimbursementCount: 0, reimbursementAmount: 0 }),
+        ...(Math.random() > 0.5
+            ? { wiseTransferCount: getRandomArbitrary(1, 15), wiseTransferAmount: getRandomArbitrary(5000, 1000000) }
+            : { wiseTransferCount: 0, wiseTransferAmount: 0 }),
+        bestFriend:
+            Math.random() > 0.5
+                ? {
+                      name: faker.person.fullName(),
+                      profile_picture: faker.image.avatar(),
+                      comments: getRandomArbitrary(3, 200)
+                  }
+                : null
     };
 
     let hcb = {

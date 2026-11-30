@@ -27,6 +27,7 @@ export default function HCBStat({
   dataStyle?: StyleProps;
   lineClamp?: number;
   setHeight?: (height: number) => void;
+  labelStyle?: StyleProps;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
