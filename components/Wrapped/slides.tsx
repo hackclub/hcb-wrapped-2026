@@ -20,6 +20,8 @@ import CardGrants from "./slides/CardGrants";
 import Reimbursements from "./slides/Reimbursements";
 import BestFriend from "./slides/BestFriend";
 import Wise from "./slides/Wise";
+import Payday from "./slides/Payday";
+import Payroll from "./slides/Payroll";
 
 function deterministicShuffle(seed: string, array: any[]) {
   let intSeed = 0;
@@ -101,6 +103,8 @@ export function generateSlidesOrder(data: WrappedData) {
     CardGrants,
     Receipts,
     Reimbursements,
+    Payday,
+    Payroll,
     BestFriend,
     WordCloud,
     Hometown,

@@ -42,6 +42,24 @@ export interface SpendingByUser {
     [key: string]: number;
 }
 
+export interface ContractorEarnings {
+    amount: moneyCents;
+    paymentCount: number;
+    organizations: {
+        name: string;
+        amount: moneyCents;
+        roles: string[];
+    }[];
+}
+
+export interface ContractorsPaid {
+    amount: moneyCents;
+    paymentCount: number;
+    recipientCount: number;
+    invoiceCount: number;
+    medianApprovalSeconds: number | null;
+}
+
 export interface IndividualData {
     name: string;
     firstName: string;
@@ -69,6 +87,8 @@ export interface IndividualData {
         profile_picture: string;
         comments: number;
     } | null;
+    contractorEarnings: ContractorEarnings | null;
+    contractorsPaid: ContractorsPaid | null;
 }
 
 export interface OrgData {
@@ -149,7 +169,9 @@ export default {
         reimbursementAmount: 0,
         wiseTransferCount: 0,
         wiseTransferAmount: 0,
-        bestFriend: null
+        bestFriend: null,
+        contractorEarnings: null,
+        contractorsPaid: null
     },
     organizations: {
         hq: {
@@ -489,6 +511,41 @@ export function generateSpendingByDate(max: number): SpendingByDate {
     return spendingByDate;
 }
 
+export function generateContractorEarnings(): ContractorEarnings {
+    const organizations = Array(getRandomArbitrary(1, 4))
+        .fill(0)
+        .map(() => ({
+            name: title(
+                `${getRandomWord(friendlyWords.predicates)} ${getRandomWord(
+                    friendlyWords.teams
+                )}`
+            ),
+            amount: getRandomArbitrary(5000, 800000),
+            // One-off payments have no payroll position, so no role.
+            roles: Math.random() > 0.3 ? [faker.person.jobTitle()] : []
+        }))
+        .sort((a, b) => b.amount - a.amount);
+    return {
+        amount: organizations.reduce((sum, org) => sum + org.amount, 0),
+        paymentCount: getRandomArbitrary(organizations.length, 30),
+        organizations
+    };
+}
+
+export function generateContractorsPaid(): ContractorsPaid {
+    // Some organizers only send one-off payments and never review invoices.
+    const invoiceCount = Math.random() > 0.3 ? getRandomArbitrary(1, 40) : 0;
+    const paymentCount = Math.max(invoiceCount, getRandomArbitrary(1, 40));
+    return {
+        amount: getRandomArbitrary(10000, 2000000),
+        paymentCount,
+        recipientCount: getRandomArbitrary(1, Math.min(paymentCount, 14)),
+        invoiceCount,
+        medianApprovalSeconds:
+            invoiceCount > 0 ? getRandomArbitrary(300, 5 * 86400) : null
+    };
+}
+
 export function generateTestData() {
     let totalMoneySpent = Math.ceil(Math.random() * 100000);
     let overallRankingBracket = Math.ceil(Math.random() * 19);
@@ -542,7 +599,10 @@ export function generateTestData() {
                       profile_picture: faker.image.avatar(),
                       comments: getRandomArbitrary(3, 200)
                   }
-                : null
+                : null,
+        contractorEarnings:
+            Math.random() > 0.5 ? generateContractorEarnings() : null,
+        contractorsPaid: Math.random() > 0.5 ? generateContractorsPaid() : null
     };
 
     let hcb = {
