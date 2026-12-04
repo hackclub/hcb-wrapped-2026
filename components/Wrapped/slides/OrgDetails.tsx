@@ -73,7 +73,7 @@ export default function OrgDetails({
     categoryBottom: [
       (amount: string) => `${amount} to be exact. Too much?`,
       (amount: string) => `but they're wrong. Those ${amount} were justified.`,
-      (amount: string) => `Yall spent ${amount} with them!`
+      (amount: string) => `Y'all spent ${amount} with them!`
     ],
     month: [
       (month: string) => organization.name + " was very busy in " + month,

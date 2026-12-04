@@ -12,10 +12,19 @@ export default function BestFriend({ data, isPaused }: SlideProps) {
     return <></>
   }
 
-  const snowflake1 = document.createElement("img");
-  snowflake1.src = data.individual.bestFriend.profile_picture; // @ts-ignore
-  snowflake1.style.cssText = "border-radius: 999px";
-  const images = [snowflake1];
+  // Snowfall draws these onto a canvas, which throws on a broken image and
+  // stops the animation, so only start it once the avatar has loaded.
+  const profilePicture = data.individual.bestFriend.profile_picture;
+  const [images, setImages] = React.useState<HTMLImageElement[] | null>(null);
+  React.useEffect(() => {
+    const img = document.createElement("img");
+    img.style.cssText = "border-radius: 999px";
+    img.onload = () => setImages([img]);
+    img.src = profilePicture;
+    return () => {
+      img.onload = null;
+    };
+  }, [profilePicture]);
 
   const snowflakeSpeed = useTimedValue(
     (x) => Math.round((1.6 ** (x / 1000) / 550 + 3) * 100) / 100,
@@ -34,7 +43,7 @@ export default function BestFriend({ data, isPaused }: SlideProps) {
         You commented on each other's transactions <CountUp end={data.individual.bestFriend.comments} /> times.
       </h2>
       <Background />
-      <Snowfall
+      {images && <Snowfall
         images={images}
         speed={[snowflakeSpeed - 0.5, snowflakeSpeed + 0.5]}
         radius={[30, 80]}
@@ -43,7 +52,7 @@ export default function BestFriend({ data, isPaused }: SlideProps) {
           animationPlayState: "paused",
           opacity: 1
         }}
-      />
+      />}
     </>
   );
 }

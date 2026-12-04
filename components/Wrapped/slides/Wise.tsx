@@ -67,7 +67,7 @@ export default function Wise({ data }: SlideProps) {
         <Icon />
       </h2>
       <h1
-        {...$.title({ marginBottom: $.s4, fontSize: "2.5em", fontWeight: 500 })}
+        {...$.title({ marginBottom: $.s4, fontSize: "2.6em", fontWeight: 500 })}
       >
         This year, you made some Wise financial decisions.
       </h1>
@@ -78,7 +78,6 @@ export default function Wise({ data }: SlideProps) {
             args: ["fromLeft"],
             delay: "0.1s"
           },
-          fontSize: "1.5em",
         })}
       >
         You sent <span {...$({ color: "#E2F7D5" })}>$<CountUp end={Math.abs(data.individual.wiseTransferAmount / 100)} /></span> internationally with <span {...$({ color: "#E2F7D5" })}><CountUp end={Math.abs(data.individual.wiseTransferCount)} /></span>&nbsp;Wise&nbsp;transfers!

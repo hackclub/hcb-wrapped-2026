@@ -7,6 +7,13 @@ import CountUp from "react-countup";
 import React from "react";
 import { isEmpty } from "../slides";
 
+// Locations are "Region - Place" (or "Country - Region - Place", or just a
+// country when geocoding falls back), so show "Place, Region" without a
+// dangling comma when there's only one part.
+function formatPlace(parts: string[]) {
+  return parts.toReversed().slice(0, 2).filter(Boolean).join(", ");
+}
+
 export default function Hometown({ data }: SlideProps) {
   let location = Object.keys(
     Object.entries(data.individual.spendingByLocation)
@@ -64,7 +71,7 @@ export default function Hometown({ data }: SlideProps) {
             fontWeight: 450
           })}
         >
-          Your biggest spending town was <strong>{location.toReversed()[0]}, {location.toReversed()[1]}</strong>, where you spent over{" "}
+          Your biggest spending town was <strong>{formatPlace(location)}</strong>, where you spent over{" "}
           <strong>{USDollarNoCents.format(
             Math.abs(
               (Object.values(
@@ -79,7 +86,7 @@ export default function Hometown({ data }: SlideProps) {
       {location2 && location3 ? <h1 {...$({ fontWeight: 400, animate$fadeIn: {
               args: ["fromBottom"],
               duration: "1.5s"
-            } })}>Runners up include <strong>{location2.toReversed()[0]}, {location2.toReversed()[1]}</strong> and <strong>{location3.toReversed()[0]}, {location3.toReversed()[1]}</strong>.</h1> : null}
+            } })}>Runners up include <strong>{formatPlace(location2)}</strong> and <strong>{formatPlace(location3)}</strong>.</h1> : null}
       <Background />
     </div>
   );
