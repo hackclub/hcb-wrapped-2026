@@ -32,8 +32,8 @@ export default function Reimbursements({ data }: SlideProps) {
 }
 
 Reimbursements.config = {
-bgImage: `url("https://cdn.hackclub.com/019c2573-2235-7f9b-af5e-ec2a3e054ff1/9b9c70dcf125e2a933093579ed91ebc5cdcc8005_frame_3__1_.svg")`,
-cache: () => ["https://cdn.hackclub.com/019c2573-2235-7f9b-af5e-ec2a3e054ff1/9b9c70dcf125e2a933093579ed91ebc5cdcc8005_frame_3__1_.svg"],
+bgImage: `url("https://cdn.hackclub.com/01a23efa-88a3-71c0-b78b-c1d1e34da45b/top-secret-do-not-open.svg")`,
+cache: () => ["https://cdn.hackclub.com/01a23efa-88a3-71c0-b78b-c1d1e34da45b/top-secret-do-not-open.svg"],
   duration: 10_000,
   skipSlide: (data) =>
     data.individual.reimbursementAmount == 0
