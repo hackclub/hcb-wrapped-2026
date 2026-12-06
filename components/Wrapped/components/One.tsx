@@ -1,39 +1,184 @@
 import React from "react";
 import { WrappedData } from "../utils/data";
-import { css } from "../internals/Wrapped";
 import $ from "../utils/theme";
-import { generateWordsUrl } from "../slides/WordCloud";
 import { Content } from "../slides/ByDate";
 import { formatDuration } from "../slides/Receipts";
 import { prettifyCategory } from "../slides/HCBTopMerchants";
-import { USDollarNoCents } from "../utils/formatter";
+import {
+  USDollarNoCents,
+  spentMoreThanPercent,
+  topSpenderPercent
+} from "../utils/formatter";
+
+// The shareable summary image downloaded from the last slide. It only uses
+// text and local markup: html-to-image has to re-fetch every image, and most
+// of the slides' remote images (maps, logos) don't allow cross-origin reads,
+// which makes the whole export fail.
+
+type Fact = { key: string; background: string; text: React.ReactNode };
+
+const top = (record: { [key: string]: number } | undefined) =>
+  Object.entries(record || {}).sort(([, a], [, b]) => b - a)[0];
+
+const plural = (count: number, word: string) =>
+  `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`;
+
+function facts(data: WrappedData): Fact[] {
+  const you = data.individual;
+  const list: Fact[] = [];
+  const merchant = top(you.spendingByMerchant);
+  const category = top(you.spendingByCategory);
+  const location = top(you.spendingByLocation)?.[0].split(" - ").filter(Boolean);
+  const naughty =
+    you.averageReceiptUploadTime > 604800 || you.lostReceiptCount > 50;
+
+  if (merchant && category) {
+    list.push({
+      key: "spender",
+      background: $.cyan,
+      text:
+        you.ranking <= 0.07 ? (
+          <>One of the top {topSpenderPercent(you.ranking)}% of spenders!</>
+        ) : (
+          <>They spent more than {spentMoreThanPercent(you.ranking)}% of other HCB users!</>
+        )
+    });
+    list.push({
+      key: "merchant",
+      background: $.green,
+      text: (
+        <>
+          {USDollarNoCents.format(Math.abs(merchant[1] / 100))} at{" "}
+          {merchant[0]}, their top merchant.
+        </>
+      )
+    });
+    list.push({
+      key: "category",
+      background: $.purple,
+      text: <>Their favorite type of business was {prettifyCategory(category[0])}.</>
+    });
+  }
+  if (you.contractorEarnings?.amount) {
+    list.push({
+      key: "payday",
+      background: "#10845f",
+      text: (
+        <>
+          Payday! They got paid{" "}
+          {USDollarNoCents.format(you.contractorEarnings.amount / 100)} for
+          their work.
+        </>
+      )
+    });
+  }
+  if (you.contractorsPaid?.amount) {
+    list.push({
+      key: "payroll",
+      background: $.blue,
+      text: (
+        <>
+          They paid {plural(you.contractorsPaid.recipientCount, "contractor")}{" "}
+          {USDollarNoCents.format(you.contractorsPaid.amount / 100)}.
+        </>
+      )
+    });
+  }
+  if (you.reimbursementAmount) {
+    list.push({
+      key: "reimbursements",
+      background: $.orange,
+      text: (
+        <>
+          Reimbursed {USDollarNoCents.format(Math.abs(you.reimbursementAmount / 100))}{" "}
+          across {plural(you.reimbursementCount, "report")}.
+        </>
+      )
+    });
+  }
+  if (you.cardGrantAmount) {
+    list.push({
+      key: "card-grants",
+      background: $.yellow,
+      text: (
+        <>
+          Sent {plural(you.cardGrantCount, "card grant")} worth{" "}
+          {USDollarNoCents.format(Math.abs(you.cardGrantAmount / 100))}.
+        </>
+      )
+    });
+  }
+  if (you.wiseTransferCount) {
+    list.push({
+      key: "wise",
+      background: "#163300",
+      text: (
+        <>
+          Sent {plural(you.wiseTransferCount, "Wise transfer")} worth{" "}
+          {USDollarNoCents.format(Math.abs(you.wiseTransferAmount / 100))}.
+        </>
+      )
+    });
+  }
+  if (you.bestFriend) {
+    list.push({
+      key: "best-friend",
+      background: $.red,
+      text: <>Their HCB best friend was {you.bestFriend.name}.</>
+    });
+  }
+  if (location?.length) {
+    list.push({
+      key: "hometown",
+      background: $.steel,
+      text: <>They became a local hero in {location[0]}.</>
+    });
+  }
+  list.push({
+    key: "receipts",
+    background: naughty ? $.red : $.green,
+    text: (
+      <>
+        They've been {naughty ? "naughty" : "nice"} with receipts:{" "}
+        {you.lostReceiptCount == 0 ? "none" : you.lostReceiptCount} missing
+        {you.averageReceiptUploadTime
+          ? `, ${formatDuration(you.averageReceiptUploadTime)} to upload`
+          : ""}
+        .
+      </>
+    )
+  });
+  const orgCount = Object.keys(data.organizations).length;
+  if (orgCount > 1) {
+    list.push({
+      key: "organizations",
+      background: $.purple,
+      text: <>They worked on {orgCount} HCB organizations this year.</>
+    });
+  }
+  return list;
+}
+
+const tile = {
+  borderRadius: "8px",
+  padding: "16px",
+  display: "flex",
+  flexDirection: "column" as const,
+  justifyContent: "center"
+};
 
 const OnePager = React.forwardRef((props, ref) => {
   //@ts-ignore
   const data = props.data as WrappedData;
-  let location;
-  try {
-    location = Object.keys(
-      Object.entries(data.individual.spendingByLocation)
-        .sort(([, a], [, b]) => b - a)
-        .reduce((r, [k, v]) => ({ ...r, [k]: v }), {})
-    )[0].split(" - ");
-  } catch (err) {}
-  const uploadTime = data.individual.averageReceiptUploadTime || 0;
-  const prettyLostReceiptCount =
-    data.individual.lostReceiptCount == 0
-      ? "none"
-      : data.individual.lostReceiptCount;
-  const naughty = uploadTime > 604800 || data.individual.lostReceiptCount > 50;
-  const roundTo2 = (decimal: number) =>
-    Math.round((decimal + Number.EPSILON) * 100 * 100) / 100;
-  const percentile = roundTo2(1 - data.individual.ranking);
-  const ranking = roundTo2(data.individual.ranking);
+  const you = data.individual;
+  const shown = facts(data).slice(0, 6);
+  const hasSpending = Math.max(0, ...Object.values(you.spendingByDate)) > 0;
+
   return (
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "6.5fr 4fr 4fr",
+        gridTemplateColumns: "6.5fr 8fr",
         background: "black",
         width: "1000px",
         height: "632px",
@@ -46,261 +191,53 @@ const OnePager = React.forwardRef((props, ref) => {
       <div
         style={{
           display: "grid",
-          gridTemplateRows: "1fr 2fr 6fr",
+          gridTemplateRows: hasSpending ? "1fr 2fr 6fr" : "1fr 8fr",
           height: "600px",
           gap: "16px"
         }}
       >
-        <div
-          style={{
-            borderRadius: "8px",
-            display: "flex",
-            justifyContent: "center",
-            padding: "16px",
-            flexDirection: "column",
-            background: $.red,
-            color: "white"
-          }}
-        >
-          <h1
-            {...$.title({
-              fontSize: "1.6em",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px"
-            })}
-          >
-            <img
-              src="https://cloud-jlacrfopp-hack-club-bot.vercel.app/00bank_wrapped.png"
-              height="36px"
-            />
-            Wrapped 2026 (by Hack Club)
+        <div style={{ ...tile, background: $.red, color: "white" }}>
+          <h1 {...$.title({ fontSize: "1.6em", margin: 0 })}>
+            🎁 HCB Wrapped 2026
           </h1>
         </div>
-        <div
-          style={{
-            background: "white",
-            borderRadius: "8px",
-            display: "flex",
-            justifyContent: "center",
-            padding: "16px",
-            flexDirection: "column"
-          }}
-        >
-          <h1 {...$.title({ fontSize: "2.2em" })}>
-            {data.individual.firstName} spent $
-            {Math.abs(data.individual.totalMoneySpent / 100)} this year on HCB.
+        <div style={{ ...tile, background: "white" }}>
+          <h1 {...$.title({ fontSize: "2.2em", margin: 0 })}>
+            {you.firstName} spent{" "}
+            {USDollarNoCents.format(Math.abs(you.totalMoneySpent / 100))} this
+            year on HCB.
           </h1>
         </div>
-        <div
-          style={{
-            background: "black",
-            borderRadius: "8px",
-            display: "flex",
-            justifyContent: "center",
-            padding: "16px",
-            flexDirection: "column"
-          }}
-        >
-          <Content data={data} />
-        </div>
-      </div>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateRows: "1fr 1fr 1fr",
-          height: "600px",
-          gap: "16px"
-        }}
-      >
-        <div
-          style={{
-            background: `url(${generateWordsUrl(data, "400", "600")}), white`,
-            backgroundSize: "cover",
-            backgroundPosition: "center center",
-            borderRadius: "8px"
-          }}
-        ></div>
-        <div
-          style={{
-            background: `linear-gradient(rgba(37,36,41,0.5) 0%, rgba(37,36,41,0.85) 75%), url(https://wrapped-maps.hackclub.dev/api/mega-maps?location=${encodeURIComponent(
-              JSON.stringify(location)
-            )})`,
-            borderRadius: "8px",
-            backgroundSize: "cover",
-            backgroundPosition: "center bottom",
-            border: "2px solid white",
-            fontSize: "1.8em",
-            textAlign: "center",
-            color: "white",
-            fontWeight: 800,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            lineHeight: "1.2",
-            padding: "8px"
-          }}
-        >
-          {location ? <>They became a local hero in {location.reverse()[0]}.</> : <>Come back next year!</>}
-        </div>
-        <div
-          style={{
-            background:
-              data.individual.averageReceiptUploadTime > 604800 ||
-              data.individual.lostReceiptCount > 50
-                ? $.red
-                : $.green,
-            borderRadius: "8px",
-            padding: "16px",
-            border: "2px solid white"
-          }}
-        >
-          <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
-            They've been {naughty ? "naughty" : "nice"} with their receipts;
-            they've got{" "}
-            <span
-              style={{
-                color: naughty ? "#fcbec5" : "#095465",
-                whiteSpace: "nowrap"
-              }}
-            >
-              {prettyLostReceiptCount} missing
-            </span>{" "}
-            {uploadTime == 0 ? null : (
-              <>
-                and take on average{" "}
-                <span
-                  style={{
-                    color: naughty ? "#fcbec5" : "#095465",
-                    whiteSpace: "nowrap"
-                  }}
-                >
-                  {formatDuration(data.individual.averageReceiptUploadTime)}
-                </span>{" "}
-                to upload them.
-              </>
-            )}
-          </h1>
-        </div>
-      </div>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateRows:
-            Object.keys(data.organizations).length > 2
-              ? "1fr 1fr 1fr 1fr"
-              : "1fr 1fr 1fr",
-          height: "600px",
-          gap: "16px"
-        }}
-      >
-        {Object.keys(data.organizations).length > 2 && (
-          <div
-            style={{
-              borderRadius: "8px",
-              background: $.purple,
-              padding: "16px",
-              border: "2px solid white",
-              textAlign: "center",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center"
-            }}
-          >
-            <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
-              This year, they've been working on a lot of HCB projects,{" "}
-              {Object.keys(data.organizations).length} to be exact.
-            </h1>
+        {hasSpending && (
+          <div style={{ ...tile, background: "black", padding: "0 16px" }}>
+            <Content data={data} />
           </div>
         )}
-        <div
-          style={{
-            borderRadius: "8px",
-            background: $.blue,
-            padding: "16px",
-            border: "2px solid white",
-            textAlign: "center",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center"
-          }}
-        >
-          <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
-            By spending{" "}
-            {(data.individual.spendingByMerchant && Object.keys(data.individual.spendingByMerchant).length > 0) ? USDollarNoCents.format(
-              Math.abs(
-                (Object.values(
-                  Object.entries(data.individual.spendingByMerchant)
-                    .sort(([, a], [, b]) => b - a)
-                    .reduce((r, [k, v]) => ({ ...r, [k]: v }), {})
-                )[0] as number) / 100
-              )
-            ) : "money"}
-            , they kept{" "}
-            {
-              (data.individual.spendingByMerchant && Object.keys(data.individual.spendingByMerchant).length > 0) ? Object.keys(
-                Object.entries(data.individual.spendingByMerchant)
-                  .sort(([, a], [, b]) => b - a)
-                  .reduce((r, [k, v]) => ({ ...r, [k]: v }), {})
-              )[0] : "a store"
-            }{" "}
-            in business this year.
-          </h1>
-        </div>
-        <div
-          style={{
-            borderRadius: "8px",
-            background: $.orange,
-            padding: "16px",
-            border: "2px solid white",
-            textAlign: "center",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center"
-          }}
-        >
-          <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
-            Their favorite type of business was{" "}
-            {(data.individual.spendingByCategory && Object.keys(data.individual.spendingByCategory).length > 0) ? prettifyCategory(
-              Object.keys(
-                Object.entries(data.individual.spendingByCategory)
-                  .sort(([, a], [, b]) => b - a)
-                  .reduce((r, [k, v]) => ({ ...r, [k]: v }), {})
-              )[0]
-            ) : "unknown"}
-            . They spent{" "}
-            {(data.individual.spendingByCategory && Object.keys(data.individual.spendingByCategory).length > 0) ? USDollarNoCents.format(
-              Math.abs(
-                (Object.values(
-                  Object.entries(data.individual.spendingByCategory)
-                    .sort(([, a], [, b]) => b - a)
-                    .reduce((r, [k, v]) => ({ ...r, [k]: v }), {})
-                )[0] as number) / 100
-              )
-            ) : "money"}{" "}
-            with them.
-          </h1>
-        </div>
-        <div
-          style={{
-            borderRadius: "8px",
-            background: $.yellow,
-            padding: "16px",
-            border: "2px solid white",
-            textAlign: "center",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center"
-          }}
-        >
-          <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
-            {data.individual.ranking <= 0.07 ? ( // Top 7% of spenders
-              <>One of the top {ranking + "%"} of spenders!</>
-            ) : (
-              <>They spent more than {percentile + "%"} of other HCB users!</>
-            )}
-          </h1>
-        </div>
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gridAutoRows: "1fr",
+          height: "600px",
+          gap: "16px"
+        }}
+      >
+        {shown.map((fact) => (
+          <div
+            key={fact.key}
+            style={{
+              ...tile,
+              background: fact.background,
+              border: "2px solid white",
+              textAlign: "center"
+            }}
+          >
+            <h1 {...$.title({ fontSize: "1.5em", color: "white", margin: 0 })}>
+              {fact.text}
+            </h1>
+          </div>
+        ))}
       </div>
     </div>
   );
