@@ -58,7 +58,7 @@ export default function Spender({ data }: SlideProps) {
           }}
         />
         <HCBStat
-          topLabel="Your favorite type of business were"
+          topLabel="Your favorite type of business was"
           data={prettifyCategory(
             Object.keys(
               Object.entries(data.individual.spendingByCategory)

@@ -276,4 +276,10 @@ let bgCSSMobile = `
 }
 #main-wrapped-part {
    background: black!important;
+}
+/* The slides are laid out at 432px and scaled down with a transform, which
+   doesn't shrink their layout box. On phones narrower than that, the overflow
+   widened the page, so the slide was scaled to the wrong width and cut off. */
+html, body {
+   overflow-x: hidden;
 }`;
