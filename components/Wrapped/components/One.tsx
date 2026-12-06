@@ -5,6 +5,7 @@ import { Content } from "../slides/ByDate";
 import { formatDuration } from "../slides/Receipts";
 import { prettifyCategory } from "../slides/HCBTopMerchants";
 import {
+  USDollar,
   USDollarNoCents,
   spentMoreThanPercent,
   topSpenderPercent
@@ -209,7 +210,7 @@ const OnePager = React.forwardRef((props, ref) => {
         <div style={{ ...tile, background: "white" }}>
           <h1 {...$.title({ fontSize: "2.2em", margin: 0 })}>
             {you.firstName} spent{" "}
-            {USDollarNoCents.format(Math.abs(you.totalMoneySpent / 100))} this
+            {USDollar.format(Math.abs(you.totalMoneySpent / 100))} this
             year on HCB.
           </h1>
         </div>
