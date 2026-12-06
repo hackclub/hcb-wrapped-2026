@@ -13,9 +13,9 @@ const additionalData: {
     name?: string;
   };
 } = {
-  PAYPAL: {
+  PayPal: {
     image:
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/PayPal_Logo_Icon_2014.svg/1664px-PayPal_Logo_Icon_2014.svg.png",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/PayPal_Logo_Icon_2014.svg/500px-PayPal_Logo_Icon_2014.svg.png",
     color: $.blue,
     name: "PayPal"
   },
@@ -24,7 +24,7 @@ const additionalData: {
     name: "WestCoast Products",
     color: $.blue
   },
-  AMAZON: {
+  Amazon: {
     image: "https://upload.wikimedia.org/wikipedia/commons/d/de/Amazon_icon.png",
     color: $.steel,
     name: "Amazon"
@@ -70,6 +70,38 @@ const additionalData: {
     name: "JLCPCB"
   }
 };
+
+const FALLBACK_LOGO = "https://cdn-icons-png.flaticon.com/512/2697/2697432.png";
+
+// HCB names most merchants through YellowPages ("Amazon", "PayPal"), but ones
+// it can't match come through as the raw card descriptor. Fold those into the
+// same merchant so it isn't split across several rows.
+const MERCHANT_ALIASES: { [descriptor: string]: string } = {
+  ...Object.fromEntries(
+    [
+      "AMAZON", "AMAZON AU", "AMAZON.CA", "AMAZON MAR", "AMAZON RET", "AMAZON.COM",
+      "AMAZON MARK", "AMAZON RETA", "AMAZON TIPS", "AMAZON GROCE", "AMAZON MKTPL",
+      "AMAZON PRIME", "AMZN DIGITAL", "AMZN MKTP CA", "AMZN MKTP DE", "AMZN MKTP US",
+      "AMZNMKTPLACE", "AMAZON MARKETPLACE", "AMAZON MARKETPLACE AU", "AMAZON.CA PRIME MEMBER"
+    ].map((descriptor) => [descriptor, "Amazon"])
+  ),
+  PAYPAL: "PayPal",
+  "PayPal Business": "PayPal",
+  "PayPal Personal": "PayPal"
+};
+
+export function topMerchants(data: SlideProps["data"]): [string, number][] {
+  const totals: { [merchant: string]: number } = {};
+  for (const [name, amount] of Object.entries(data.hcb.spendingByMerchant)) {
+    const merchant = MERCHANT_ALIASES[name] ?? name;
+    totals[merchant] = (totals[merchant] ?? 0) + (amount || 0);
+  }
+  return Object.entries(totals)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+}
+
+const logoFor = (merchant: string) => additionalData[merchant]?.image || FALLBACK_LOGO;
 
 export function prettifyCategory(c: string) {
   c = c.toLowerCase();
@@ -183,57 +215,7 @@ export default function HCBTopMerchants({ data }: SlideProps) {
             width: "100%"
           })}
         >
-          {Object.entries({
-            ...data.hcb.spendingByMerchant,
-            AMAZON:
-              data.hcb.spendingByMerchant["AMAZON"] +
-              data.hcb.spendingByMerchant["AMAZON AU"] +
-              data.hcb.spendingByMerchant["AMAZON.CA"] +
-              data.hcb.spendingByMerchant["AMAZON MAR"] +
-              data.hcb.spendingByMerchant["AMAZON RET"] +
-              data.hcb.spendingByMerchant["AMAZON.COM"] +
-              data.hcb.spendingByMerchant["AMAZON MARK"] +
-              data.hcb.spendingByMerchant["AMAZON RETA"] +
-              data.hcb.spendingByMerchant["AMAZON TIPS"] +
-              data.hcb.spendingByMerchant["AMAZON GROCE"] +
-              data.hcb.spendingByMerchant["AMAZON MKTPL"] +
-              data.hcb.spendingByMerchant["AMAZON PRIME"] +
-              data.hcb.spendingByMerchant["AMZN DIGITAL"] +
-              data.hcb.spendingByMerchant["AMZN MKTP CA"] +
-              data.hcb.spendingByMerchant["AMZN MKTP DE"] +
-              data.hcb.spendingByMerchant["AMZN MKTP US"] +
-              data.hcb.spendingByMerchant["AMZNMKTPLACE"] +
-              data.hcb.spendingByMerchant["AMAZON MARKETPLACE"] +
-              data.hcb.spendingByMerchant["AMAZON MARKETPLACE AU"] +
-              data.hcb.spendingByMerchant["AMAZON.CA PRIME MEMBER"],
-            "AMAZON AU": 0,
-            "AMAZON.CA": 0,
-            "AMAZON MAR": 0,
-            "AMAZON RET": 0,
-            "AMAZON.COM": 0,
-            "AMAZON MARK": 0,
-            "AMAZON RETA": 0,
-            "AMAZON TIPS": 0,
-            "AMAZON GROCE": 0,
-            "AMAZON MKTPL": 0,
-            "AMAZON PRIME": 0,
-            "AMZN DIGITAL": 0,
-            "AMZN MKTP CA": 0,
-            "AMZN MKTP DE": 0,
-            "AMZN MKTP US": 0,
-            "AMZNMKTPLACE": 0,
-            "AMAZON MARKETPLACE": 0,
-            "AMAZON MARKETPLACE AU": 0,
-            "AMAZON.CA PRIME MEMBER": 0,
-            "PAYPAL":
-              data.hcb.spendingByMerchant["PAYPAL"] +
-              data.hcb.spendingByMerchant["PayPal Business"] +
-              data.hcb.spendingByMerchant["PayPal Personal"],
-            "PayPal Business": 0,
-            "PayPal Personal": 0,
-          })
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 5)
+          {topMerchants(data)
             .map((merchant, i) => (
               <div
                 key={`top-merchant-${i}`}
@@ -248,10 +230,7 @@ export default function HCBTopMerchants({ data }: SlideProps) {
                 })}
               >
                 <img
-                  src={
-                    additionalData[merchant[0]]?.image ||
-                    "https://cdn-icons-png.flaticon.com/512/2697/2697432.png"
-                  }
+                  src={logoFor(merchant[0])}
                   style={{
                     background: "white",
                     borderTopLeftRadius: "8px",
@@ -293,5 +272,7 @@ export default function HCBTopMerchants({ data }: SlideProps) {
 
 HCBTopMerchants.config = {
   bg: $.green + "99",
-  duration: 15_000
+  duration: 15_000,
+  // Load the logos up front so they don't pop in after the slide appears.
+  cache: (data) => Array.from(new Set(topMerchants(data).map(([merchant]) => logoFor(merchant))))
 } satisfies SlideOptions;

@@ -85,7 +85,8 @@ export default function Payroll({ data }: SlideProps) {
       </h2>
       {paid.medianApprovalSeconds != null && (
         <h2 {...$.headline({ color: $.white, fontStyle: "italic", marginTop: $.s3, opacity: 0, animate$fadeIn: { delay: "1.8s" } })}>
-          You usually signed off in {formatDuration(paid.medianApprovalSeconds)}.
+          {/* With one invoice there's no "usually" about it. */}
+          You {paid.invoiceCount > 1 ? "usually " : ""}signed off in {formatDuration(paid.medianApprovalSeconds)}.
         </h2>
       )}
       <Background />

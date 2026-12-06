@@ -42,7 +42,8 @@ export function generateSlidesOrder(data: WrappedData) {
     Object.keys(data.organizations)
       .filter((org) => data.organizations[org].spent > 0)
       .filter(
-        (org) => data.organizations[org].spendingByUser[data.individual.id]
+        // Refunds can leave someone's net spending at zero or below.
+        (org) => (data.organizations[org].spendingByUser[data.individual.id] ?? 0) > 0
       ).length > 0
   ) {
     orgSlides.push(OrgIntro);
@@ -51,7 +52,7 @@ export function generateSlidesOrder(data: WrappedData) {
       .filter((org) => {
         const orgData = data.organizations[org];
         return (
-          orgData.spendingByUser[data.individual.id] &&
+          (orgData.spendingByUser[data.individual.id] ?? 0) > 0 &&
           isNotEmpty(orgData.spendingByCategory) &&
           isNotEmpty(orgData.spendingByDate) &&
           isNotEmpty(orgData.spendingByLocation) &&
