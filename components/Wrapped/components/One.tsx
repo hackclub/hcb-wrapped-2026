@@ -31,7 +31,7 @@ function facts(data: WrappedData): Fact[] {
   const category = top(you.spendingByCategory);
   const location = top(you.spendingByLocation)?.[0]
     .split(" - ")
-    .toReversed()
+    .reverse()
     .slice(0, 2)
     .filter(Boolean);
   const naughty =
