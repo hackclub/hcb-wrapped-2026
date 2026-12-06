@@ -21,7 +21,7 @@ export default function Background({
     z-index: 5;
     background-position: bottom center;
     background-repeat: no-repeat;
-    background-size: contain;
+    background-size: 100% auto, cover;
     position: absolute;
     top: 0px;
     width: 100vw;
