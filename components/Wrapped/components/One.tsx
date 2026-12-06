@@ -28,7 +28,11 @@ function facts(data: WrappedData): Fact[] {
   const list: Fact[] = [];
   const merchant = top(you.spendingByMerchant);
   const category = top(you.spendingByCategory);
-  const location = top(you.spendingByLocation)?.[0].split(" - ").filter(Boolean);
+  const location = top(you.spendingByLocation)?.[0]
+    .split(" - ")
+    .toReversed()
+    .slice(0, 2)
+    .filter(Boolean);
   const naughty =
     you.averageReceiptUploadTime > 604800 || you.lostReceiptCount > 50;
 
@@ -102,8 +106,9 @@ function facts(data: WrappedData): Fact[] {
       background: $.yellow,
       text: (
         <>
-          Sent {plural(you.cardGrantCount, "card grant")} worth{" "}
-          {USDollarNoCents.format(Math.abs(you.cardGrantAmount / 100))}.
+          Hack Club granted them{" "}
+          {USDollarNoCents.format(Math.abs(you.cardGrantAmount / 100))} across{" "}
+          {plural(you.cardGrantCount, "grant card")}.
         </>
       )
     });
@@ -131,7 +136,7 @@ function facts(data: WrappedData): Fact[] {
     list.push({
       key: "hometown",
       background: $.steel,
-      text: <>They became a local hero in {location[0]}.</>
+      text: <>They became a local hero in {location.join(", ")}.</>
     });
   }
   list.push({
