@@ -65,6 +65,10 @@ export default function Slides({ data }: { data: WrappedData }) {
     ({ config }: WrappedSlide) => !config?.skipSlide?.(data)
   ), [data]);
 
+  // The summary image download is hidden until its design is ready; flip this
+  // to bring the button back.
+  const showDownload = false;
+
   const [_, convert, ref] = useToPng<HTMLDivElement>({
     quality: 0.8, //@ts-ignore
     onSuccess: (data) => {
@@ -103,7 +107,7 @@ export default function Slides({ data }: { data: WrappedData }) {
         >
           &#x25C0;
         </button>
-      ) : index == slides.length - 1 ? (
+      ) : index == slides.length - 1 && showDownload ? (
         <>
           <button
             style={{
@@ -237,6 +241,12 @@ export default function Slides({ data }: { data: WrappedData }) {
           >
             &#x25B6;
           </button>
+        ) : !showDownload ? (
+          // Keeps the slide centered against the Previous button.
+          <div
+            aria-hidden
+            style={{ marginLeft: (432 * (scale - 1)) / 2 + 20, height: "50px", width: "50px", flexShrink: 0 }}
+          />
         ) : (
           <>
             <button
