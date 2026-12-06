@@ -140,10 +140,13 @@ function facts(data: WrappedData): Fact[] {
       text: <>They became a local hero in {location.join(", ")}.</>
     });
   }
+  const spentNothing = !you.totalMoneySpent;
   list.push({
     key: "receipts",
     background: naughty ? $.red : $.green,
-    text: (
+    text: spentNothing && !you.lostReceiptCount ? (
+      <>No receipts to chase this year. Nice and tidy!</>
+    ) : (
       <>
         They've been {naughty ? "naughty" : "nice"} with receipts:{" "}
         {you.lostReceiptCount == 0 ? "none" : you.lostReceiptCount} missing
@@ -209,9 +212,19 @@ const OnePager = React.forwardRef((props, ref) => {
         </div>
         <div style={{ ...tile, background: "white" }}>
           <h1 {...$.title({ fontSize: "2.2em", margin: 0 })}>
-            {you.firstName} spent{" "}
-            {USDollar.format(Math.abs(you.totalMoneySpent / 100))} this
-            year on HCB.
+            {!you.totalMoneySpent && you.contractorEarnings?.amount ? (
+              <>
+                {you.firstName} got paid{" "}
+                {USDollarNoCents.format(you.contractorEarnings.amount / 100)}{" "}
+                this year on HCB.
+              </>
+            ) : (
+              <>
+                {you.firstName} spent{" "}
+                {USDollar.format(Math.abs(you.totalMoneySpent / 100))} this
+                year on HCB.
+              </>
+            )}
           </h1>
         </div>
         {hasSpending && (
