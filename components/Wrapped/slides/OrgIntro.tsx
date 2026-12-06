@@ -11,7 +11,7 @@ export default function OrgIntro({ data }: SlideProps) {
     .filter((org) => {
       const orgData = data.organizations[org];
       return (
-        orgData.spendingByUser[data.individual.id] &&
+        (orgData.spendingByUser[data.individual.id] ?? 0) > 0 &&
         isNotEmpty(orgData.spendingByCategory) &&
         isNotEmpty(orgData.spendingByDate) &&
         isNotEmpty(orgData.spendingByLocation) &&
