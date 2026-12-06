@@ -98,5 +98,9 @@ Receipts.config = {
     data.individual.lostReceiptCount > 50
       ? $.red
       : $.green,
-  duration: 10_000
+  duration: 10_000,
+  // Nothing to say about receipts for someone who didn't spend (say, a
+  // contractor who was only paid) and has none missing.
+  skipSlide: (data) =>
+    !data.individual.totalMoneySpent && !data.individual.lostReceiptCount
 } satisfies SlideOptions;

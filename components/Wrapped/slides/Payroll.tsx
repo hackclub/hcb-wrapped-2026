@@ -11,7 +11,8 @@ export default function Payroll({ data }: SlideProps) {
   const paid = data.individual.contractorsPaid!;
   const reviewedInvoices = paid.invoiceCount > 0;
   const cards = Math.min(reviewedInvoices ? paid.invoiceCount : paid.paymentCount, 4);
-  const people = `${paid.recipientCount} ${paid.recipientCount === 1 ? "contractor" : "contractors"}`;
+  // Payments cover goods and vendors too, so don't call everyone a contractor.
+  const people = `${paid.recipientCount} ${paid.recipientCount === 1 ? "person" : "people"}`;
 
   return (
     <>
