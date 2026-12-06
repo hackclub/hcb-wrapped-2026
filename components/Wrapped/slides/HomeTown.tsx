@@ -33,7 +33,7 @@ export default function Hometown({ data }: SlideProps) {
         .reduce((r, [k, v]) => ({ ...r, [k]: v }), {})
     )[2].split(" - ");
   } catch (err) {
-    console.error("Location 2 or 3 not found", err);
+    console.warn("Location 2 or 3 not found", err);
   }
   return (
     <div

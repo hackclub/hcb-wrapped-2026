@@ -21,7 +21,7 @@
         "friendly-words": "^1.2.4",
         "html-to-image": "^1.11.11",
         "jwa": "^2.0.0",
-        "next": "14.2.34",
+        "next": "15.5.29",
         "prettier": "^3.1.0",
         "prop-types": "^15.8.1",
         "react": "^18",
@@ -31,16 +31,15 @@
         "react-simple-maps": "^3.0.0",
         "react-snowfall": "^1.2.1",
         "seed-shuffle": "^1.0.0",
-        "title": "^3.5.3"
+        "title": "^4.0.1"
     },
     "devDependencies": {
-        "@faker-js/faker": "^8.2.0",
+        "@faker-js/faker": "^10.5.0",
         "@types/friendly-words": "^1.2.2",
         "@types/node": "^20",
         "@types/react": "^18",
         "@types/react-dom": "^18",
         "@types/react-simple-maps": "^3.0.4",
-        "@types/title": "^3.4.3",
         "typescript": "^5"
     }
 }
