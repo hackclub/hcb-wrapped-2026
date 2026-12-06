@@ -241,7 +241,13 @@ export default function Slides({ data }: { data: WrappedData }) {
           >
             &#x25B6;
           </button>
-        ) : !showDownload ? null : (
+        ) : !showDownload ? (
+          // Keeps the slide centered against the Previous button.
+          <div
+            aria-hidden
+            style={{ marginLeft: (432 * (scale - 1)) / 2 + 20, height: "50px", width: "50px", flexShrink: 0 }}
+          />
+        ) : (
           <>
             <button
               style={{
