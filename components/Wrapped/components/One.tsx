@@ -29,6 +29,12 @@ const OnePager = React.forwardRef((props, ref) => {
     Math.round((decimal + Number.EPSILON) * 100 * 100) / 100;
   const percentile = roundTo2(1 - data.individual.ranking);
   const ranking = roundTo2(data.individual.ranking);
+  // Someone paid through HCB (say, a contractor) may not have spent anything,
+  // so talk about what they were paid instead of "$0" and "top 0%".
+  const spentNothing = !data.individual.totalMoneySpent;
+  const earnings = data.individual.contractorEarnings?.amount ? data.individual.contractorEarnings : null;
+  const hasMerchants = data.individual.spendingByMerchant && Object.keys(data.individual.spendingByMerchant).length > 0;
+  const hasCategories = data.individual.spendingByCategory && Object.keys(data.individual.spendingByCategory).length > 0;
   return (
     <div
       style={{
@@ -88,8 +94,17 @@ const OnePager = React.forwardRef((props, ref) => {
           }}
         >
           <h1 {...$.title({ fontSize: "2.2em" })}>
-            {data.individual.firstName} spent $
-            {Math.abs(data.individual.totalMoneySpent / 100)} this year on HCB.
+            {spentNothing && earnings ? (
+              <>
+                {data.individual.firstName} got paid{" "}
+                {USDollarNoCents.format(earnings.amount / 100)} this year on HCB.
+              </>
+            ) : (
+              <>
+                {data.individual.firstName} spent $
+                {Math.abs(data.individual.totalMoneySpent / 100)} this year on HCB.
+              </>
+            )}
           </h1>
         </div>
         <div
@@ -155,6 +170,11 @@ const OnePager = React.forwardRef((props, ref) => {
             border: "2px solid white"
           }}
         >
+          {spentNothing && !data.individual.lostReceiptCount ? (
+          <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
+            No receipts to chase this year. Nice and tidy!
+          </h1>
+          ) : (
           <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
             They've been {naughty ? "naughty" : "nice"} with their receipts;
             they've got{" "}
@@ -181,6 +201,7 @@ const OnePager = React.forwardRef((props, ref) => {
               </>
             )}
           </h1>
+          )}
         </div>
       </div>
       <div
@@ -225,6 +246,13 @@ const OnePager = React.forwardRef((props, ref) => {
             justifyContent: "center"
           }}
         >
+          {!hasMerchants && earnings ? (
+          <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
+            {earnings.organizations.length === 1
+              ? "One organization paid them through HCB this year."
+              : `${earnings.organizations.length} organizations paid them through HCB this year.`}
+          </h1>
+          ) : (
           <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
             By spending{" "}
             {(data.individual.spendingByMerchant && Object.keys(data.individual.spendingByMerchant).length > 0) ? USDollarNoCents.format(
@@ -246,6 +274,7 @@ const OnePager = React.forwardRef((props, ref) => {
             }{" "}
             in business this year.
           </h1>
+          )}
         </div>
         <div
           style={{
@@ -259,6 +288,11 @@ const OnePager = React.forwardRef((props, ref) => {
             justifyContent: "center"
           }}
         >
+          {!hasCategories && earnings ? (
+          <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
+            Their biggest payer was {earnings.organizations[0]?.name ?? "an HCB organization"}.
+          </h1>
+          ) : (
           <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
             Their favorite type of business was{" "}
             {(data.individual.spendingByCategory && Object.keys(data.individual.spendingByCategory).length > 0) ? prettifyCategory(
@@ -280,6 +314,7 @@ const OnePager = React.forwardRef((props, ref) => {
             ) : "money"}{" "}
             with them.
           </h1>
+          )}
         </div>
         <div
           style={{
@@ -294,7 +329,11 @@ const OnePager = React.forwardRef((props, ref) => {
           }}
         >
           <h1 {...$.title({ fontSize: "1.5em", color: "white" })}>
-            {data.individual.ranking <= 0.07 ? ( // Top 7% of spenders
+            {spentNothing && earnings ? (
+              <>Paid across {earnings.paymentCount} payment{earnings.paymentCount === 1 ? "" : "s"}!</>
+            ) : spentNothing ? (
+              <>They're just getting started on HCB.</>
+            ) : data.individual.ranking <= 0.07 ? ( // Top 7% of spenders
               <>One of the top {ranking + "%"} of spenders!</>
             ) : (
               <>They spent more than {percentile + "%"} of other HCB users!</>

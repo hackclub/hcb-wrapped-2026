@@ -146,7 +146,7 @@ export function Content({
           );
         })}
       </div>
-      {!onePager && (
+      {!onePager && max > 0 && (
         <p style={{ color: $.white }}>
           Your spending on{" "}
           {maxDate.toLocaleDateString("en-us", {

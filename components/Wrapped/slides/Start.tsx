@@ -98,6 +98,13 @@ export default function Start({ data, isPaused }: SlideProps) {
     (roundedSpentAmount || data.individual.totalMoneySpent) / 100;
 
   const spentNothing = spentAmount === 0;
+  // Contractors can be paid through HCB without spending from an organization.
+  const earned = data.individual.contractorEarnings?.amount ?? 0;
+  const roundedEarned =
+    earned > 0
+      ? Math.floor(earned / Math.pow(10, earned.toString().length - 1)) *
+        Math.pow(10, earned.toString().length - 1)
+      : 0;
 
   return (
     <div
@@ -127,7 +134,9 @@ export default function Start({ data, isPaused }: SlideProps) {
         })}
       >
         Welcome {firstName}; 2026 was a big year on HCB for you.{" "}
-        {spentNothing ? (
+        {spentNothing && earned > 0 ? (
+          <b>You got paid over {USDollarNoCents.format(roundedEarned / 100)}!</b>
+        ) : spentNothing ? (
           <>
             <br />
             Although you didn't spend much this year, there are still many
