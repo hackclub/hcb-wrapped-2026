@@ -1,6 +1,10 @@
 import $ from "../utils/theme";
 import type { SlideProps, SlideOptions } from "../internals/slidesHelper";
-import { USDollarNoCents } from "../utils/formatter";
+import {
+  USDollarNoCents,
+  spentMoreThanPercent,
+  topSpenderPercent
+} from "../utils/formatter";
 import Background from "../components/Background";
 import HCBStat from "../components/HCBStat";
 import CountUp from "react-countup";
@@ -9,10 +13,8 @@ import React from "react";
 import { isEmpty } from "../slides";
 
 export default function Spender({ data }: SlideProps) {
-  const roundTo2 = (decimal: number) =>
-    Math.round((decimal + Number.EPSILON) * 100 * 100) / 100;
-  const percentile = roundTo2(1 - data.individual.ranking);
-  const ranking = roundTo2(data.individual.ranking);
+  const percentile = spentMoreThanPercent(data.individual.ranking);
+  const ranking = topSpenderPercent(data.individual.ranking);
 
   return (
     <>

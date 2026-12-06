@@ -24,9 +24,10 @@ const additionalData: {
     name: "WestCoast Products",
     color: $.blue
   },
-  Amazon: {
-    image: "https://wisdom-stone.com/wp-content/uploads/amazon-logo.png",
-    color: $.steel
+  AMAZON: {
+    image: "https://upload.wikimedia.org/wikipedia/commons/d/de/Amazon_icon.png",
+    color: $.steel,
+    name: "Amazon"
   },
   "STICKER MULE": {
     image:
