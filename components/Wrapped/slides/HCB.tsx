@@ -48,7 +48,9 @@ export default function HCB({ data }: SlideProps) {
           <div
             {...$({
               display: "grid",
-              gridTemplateColumns: "1fr 1fr",
+              // minmax(0, 1fr), not 1fr: a 1fr column can't shrink below its
+              // content, so the boxes changed width as the numbers counted up.
+              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
               gap: "16px",
               width: "100%"
             })}
@@ -58,6 +60,7 @@ export default function HCB({ data }: SlideProps) {
               label="new organizations"
               background={$.yellow}
               isNumber
+              style$={{ paddingLeft: $.s2, paddingRight: $.s2 }}
               labelStyle={{ fontSize: "0.8em" }}
             />
             <HCBStat
@@ -65,6 +68,7 @@ export default function HCB({ data }: SlideProps) {
               label="new users"
               background={$.cyan}
               isNumber
+              style$={{ paddingLeft: $.s2, paddingRight: $.s2 }}
             />
           </div>
         </div>
