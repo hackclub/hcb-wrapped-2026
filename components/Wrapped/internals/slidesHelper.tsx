@@ -6,7 +6,7 @@ import Stories from "react-insta-stories";
 import { Action, Story } from "react-insta-stories/dist/interfaces";
 import useViewport from "../hooks/useViewport";
 import * as HackClubIcons from "@hackclub/icons";
-import OnePager from "../components/One";
+import OnePager, { canDownloadSummary } from "../components/One";
 import { useToPng } from "@hugocxl/react-to-image";
 
 // @hackclub/icons 0.2's CommonJS entry re-exports its ESM build without
@@ -65,9 +65,8 @@ export default function Slides({ data }: { data: WrappedData }) {
     ({ config }: WrappedSlide) => !config?.skipSlide?.(data)
   ), [data]);
 
-  // The summary image download is hidden until its design is ready; flip this
-  // to bring the button back.
-  const showDownload = false;
+  // Hidden when the summary image would look empty (see canDownloadSummary).
+  const showDownload = useMemo(() => canDownloadSummary(data), [data]);
 
   const [_, convert, ref] = useToPng<HTMLDivElement>({
     quality: 0.8, //@ts-ignore

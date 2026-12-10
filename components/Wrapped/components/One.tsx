@@ -5,11 +5,11 @@ import { Content, longestConsecutiveDates } from "../slides/ByDate";
 import { formatDuration } from "../slides/Receipts";
 import { prettifyCategory } from "../slides/HCBTopMerchants";
 import {
-  USDollar,
   USDollarNoCents,
   spentMoreThanPercent,
   topSpenderPercent
 } from "../utils/formatter";
+import HCBLogo from "./HCBLogo";
 
 // The shareable summary image downloaded from the last slide. It only uses
 // text and local markup: html-to-image has to re-fetch every image, and most
@@ -17,17 +17,23 @@ import {
 // which makes the whole export fail.
 
 // One tile per slide, styled like that slide's HCBStat: an uppercase label,
-// a big bold value, and the slide's own colors.
+// a big bold value, and the slide's own colors. Text on a color is always a
+// lighter or darker shade of that color, or white, as on the slides.
 type Fact = {
   key: string;
-  emoji: string;
   background: string;
+  // Labels, and the value too unless `accent` is set.
   color: string;
   accent?: string;
   top: string;
   value: string;
   bottom?: string;
 };
+
+// Translucent black or white over a tile's color gives a darker or lighter
+// shade of it, the way the Spender slide colors its tiles.
+const darker = "#000000bb";
+const lighter = "#ffffffcc";
 
 const top = (record: { [key: string]: number } | undefined) =>
   Object.entries(record || {}).sort(([, a], [, b]) => b - a)[0];
@@ -37,9 +43,8 @@ const plural = (count: number, word: string) =>
 
 const dollars = (cents: number) => USDollarNoCents.format(Math.abs(cents / 100));
 
-const dark = "#000000bb";
-
-function facts(data: WrappedData): Fact[] {
+// The facts worth bragging about, best first. The image shows up to six.
+export function summaryFacts(data: WrappedData): Fact[] {
   const you = data.individual;
   const list: Fact[] = [];
   const merchant = top(you.spendingByMerchant);
@@ -52,78 +57,75 @@ function facts(data: WrappedData): Fact[] {
     you.averageReceiptUploadTime > 604800 || you.lostReceiptCount > 50;
 
   if (merchant && category) {
-    list.push(
-      you.ranking <= 0.07
-        ? {
-            key: "spender",
-            emoji: "💳",
-            background: $.cyan,
-            color: dark,
-            top: "One of the top",
-            value: `${topSpenderPercent(you.ranking)}%`,
-            bottom: "of spenders on HCB"
-          }
-        : {
-            key: "spender",
-            emoji: "💳",
-            background: $.cyan,
-            color: dark,
-            top: "Spent more than",
-            value: `${spentMoreThanPercent(you.ranking)}%`,
-            bottom: "of other HCB users"
-          }
-    );
+    // Only brag about a ranking in the top half; "more than 12% of users"
+    // isn't something anyone wants to share.
+    if (you.ranking <= 0.07) {
+      list.push({
+        key: "spender",
+        background: $.cyan,
+        color: darker,
+        top: "One of the top",
+        value: `${topSpenderPercent(you.ranking)}%`,
+        bottom: "of spenders on HCB"
+      });
+    } else if (you.ranking <= 0.5) {
+      list.push({
+        key: "spender",
+        background: $.cyan,
+        color: darker,
+        top: "Spent more than",
+        value: `${spentMoreThanPercent(you.ranking)}%`,
+        bottom: "of other HCB users"
+      });
+    }
     list.push({
       key: "merchant",
-      emoji: "🛍️",
       background: $.green,
-      color: dark,
+      color: darker,
       top: "Top merchant",
       value: merchant[0],
       bottom: `${dollars(merchant[1])} spent there`
     });
     list.push({
       key: "category",
-      emoji: "🍔",
       background: $.purple,
-      color: $.white,
+      color: lighter,
       top: "Favorite kind of business",
       value: prettifyCategory(category[0]),
       bottom: `${dollars(category[1])} spent`
     });
   }
-  const paidOnly = !you.totalMoneySpent && !!you.contractorEarnings?.amount;
-  const payer = you.contractorEarnings?.organizations[0];
-  if (paidOnly && payer) {
-    // The headline already shows the pay, so name who paid instead.
-    list.push({
-      key: "payer",
-      emoji: "🤑",
-      background: $.yellow,
-      color: dark,
-      top: "Biggest payer",
-      value: payer.name,
-      bottom: `${dollars(payer.amount)} paid`
-    });
-  } else if (you.contractorEarnings?.amount) {
+  list.push({
+    key: "receipts",
+    background: naughty ? $.red : $.green,
+    color: naughty ? $.white : darker,
+    accent: naughty ? "#fcbec5" : "#095465",
+    top: `On the ${naughty ? "naughty" : "nice"} list`,
+    value:
+      you.lostReceiptCount == 0
+        ? "No missing receipts"
+        : plural(you.lostReceiptCount, "missing receipt"),
+    bottom: you.averageReceiptUploadTime
+      ? `${formatDuration(you.averageReceiptUploadTime)} to upload, on average`
+      : undefined
+  });
+  if (you.contractorEarnings?.amount) {
     list.push({
       key: "payday",
-      emoji: "💸",
       background: "linear-gradient(165deg, #0a5c44 0%, #10845f 60%, #19a874 100%)",
       color: $.white,
       accent: "#c8f7dc",
-      top: "Payday!",
+      top: "Got paid",
       value: dollars(you.contractorEarnings.amount),
-      bottom: `paid across ${plural(you.contractorEarnings.paymentCount, "payment")}`
+      bottom: `across ${plural(you.contractorEarnings.paymentCount, "payment")}`
     });
   }
   if (you.contractorsPaid?.amount) {
     list.push({
       key: "payroll",
-      emoji: "🧾",
       background: "linear-gradient(160deg, #3a1d5c 0%, #6b2fa0 60%, #a633d6 100%)",
       color: $.white,
-      accent: "#f1c40f",
+      accent: "#ecc8fb",
       top: "Paid out",
       value: dollars(you.contractorsPaid.amount),
       bottom: `to ${plural(you.contractorsPaid.recipientCount, "contractor")}`
@@ -132,9 +134,8 @@ function facts(data: WrappedData): Fact[] {
   if (you.reimbursementAmount) {
     list.push({
       key: "reimbursements",
-      emoji: "🕵️",
       background: $.orange,
-      color: dark,
+      color: darker,
       top: "Reimbursed",
       value: dollars(you.reimbursementAmount),
       bottom: `across ${plural(you.reimbursementCount, "report")}`
@@ -143,10 +144,9 @@ function facts(data: WrappedData): Fact[] {
   if (you.cardGrantAmount) {
     list.push({
       key: "card-grants",
-      emoji: "🎁",
       background: "linear-gradient(160deg, #1f3a63 0%, #2c5b8f 100%)",
       color: $.white,
-      accent: $.cyan,
+      accent: "#c4e2f7",
       top: "Hack Club granted",
       value: dollars(you.cardGrantAmount),
       bottom: `on ${plural(you.cardGrantCount, "grant card")}`
@@ -155,7 +155,6 @@ function facts(data: WrappedData): Fact[] {
   if (you.wiseTransferCount) {
     list.push({
       key: "wise",
-      emoji: "🌍",
       background: "#083400",
       color: "#E2F7D5",
       accent: "#87EA5C",
@@ -167,9 +166,9 @@ function facts(data: WrappedData): Fact[] {
   if (you.bestFriend) {
     list.push({
       key: "best-friend",
-      emoji: "🤝",
       background: "linear-gradient(rgb(51, 142, 218) 0%, rgb(38, 102, 154) 100%)",
-      color: $.white,
+      color: lighter,
+      accent: $.white,
       top: "HCB best friend",
       value: you.bestFriend.name,
       bottom: `${plural(you.bestFriend.comments, "comment")} on each other's transactions`
@@ -178,57 +177,36 @@ function facts(data: WrappedData): Fact[] {
   if (location?.length) {
     list.push({
       key: "hometown",
-      emoji: "📍",
       background: $.steel,
-      color: $.white,
+      color: lighter,
+      accent: $.white,
       top: "Local hero in",
       value: location[0],
       bottom: location[1]
     });
   }
-  const spentNothing = !you.totalMoneySpent;
-  list.push(
-    spentNothing && !you.lostReceiptCount
-      ? {
-          key: "receipts",
-          emoji: "🧾",
-          background: $.green,
-          color: dark,
-          top: "Receipts",
-          value: "All tidy",
-          bottom: "nothing to chase this year"
-        }
-      : {
-          key: "receipts",
-          emoji: naughty ? "😈" : "😇",
-          background: naughty ? $.red : $.green,
-          color: naughty ? $.white : dark,
-          accent: naughty ? "#fcbec5" : "#095465",
-          top: `On the ${naughty ? "naughty" : "nice"} list`,
-          value:
-            you.lostReceiptCount == 0
-              ? "No missing receipts"
-              : `${plural(you.lostReceiptCount, "missing receipt")}`,
-          bottom: you.averageReceiptUploadTime
-            ? `${formatDuration(you.averageReceiptUploadTime)} to upload, on average`
-            : undefined
-        }
-  );
   const orgCount = Object.keys(data.organizations).length;
   if (orgCount > 1) {
     list.push({
       key: "organizations",
-      emoji: "🏦",
-      background: $.black,
+      background: $.red,
       color: $.white,
-      accent: $.red,
+      accent: "#fcbec5",
       top: "Worked on",
       value: `${orgCount} orgs`,
       bottom: "across HCB this year"
     });
   }
-  return list;
+  return list.slice(0, 6);
 }
+
+const hasSpending = (data: WrappedData) =>
+  Object.values(data.individual.spendingByDate).some((cents) => cents > 0);
+
+// Without any spending to show on the calendar, or with fewer than two
+// facts, the image would look empty, so the download button stays hidden.
+export const canDownloadSummary = (data: WrappedData) =>
+  hasSpending(data) && summaryFacts(data).length >= 2;
 
 // Long merchant or friend names get a smaller size so they still fit.
 const valueSize = (value: string, wide: boolean) => {
@@ -240,69 +218,11 @@ const valueSize = (value: string, wide: boolean) => {
 };
 
 const label = {
-  fontSize: "12px",
+  fontSize: "15px",
   fontWeight: 500,
-  letterSpacing: "0.04em",
+  letterSpacing: "0.03em",
   lineHeight: 1.25
 };
-
-// A pay stub like the Payday slide's, for people with no spending calendar.
-function PayStub({ data }: { data: WrappedData }) {
-  const earnings = data.individual.contractorEarnings!;
-  const shown = earnings.organizations.slice(0, 4);
-  return (
-    <div
-      style={{
-        background: $.white,
-        color: $.black,
-        borderRadius: "10px",
-        padding: "14px 18px 10px",
-        margin: "6px 8px 0",
-        boxShadow: "0 18px 40px rgba(0, 0, 0, 0.3)",
-        transform: "rotate(-2deg)"
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          borderBottom: `2px solid ${$.black}`,
-          paddingBottom: "6px"
-        }}
-      >
-        <span style={{ fontWeight: 800, color: $.red, letterSpacing: "0.04em" }}>HCB</span>
-        <span style={{ ...label, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.08em", color: $.muted }}>
-          Pay recap · 2026
-        </span>
-      </div>
-      {shown.map((org) => (
-        <div
-          key={org.name}
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: "12px",
-            padding: "9px 0",
-            borderBottom: "1px dashed #d7dde4",
-            fontWeight: 700,
-            fontSize: "15px"
-          }}
-        >
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{org.name}</span>
-          <span style={{ fontVariantNumeric: "tabular-nums" }}>{dollars(org.amount)}</span>
-        </div>
-      ))}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: "8px" }}>
-        <span style={{ textTransform: "uppercase", fontWeight: 800, letterSpacing: "0.06em" }}>Total</span>
-        <span style={{ fontWeight: 800, fontSize: "20px", color: "#0b8a5f" }}>{dollars(earnings.amount)}</span>
-      </div>
-      <div style={{ color: $.muted, fontSize: "12px", textAlign: "right" }}>
-        across {plural(earnings.paymentCount, "payment")}
-      </div>
-    </div>
-  );
-}
 
 function Tile({ fact, wide }: { fact: Fact; wide: boolean }) {
   return (
@@ -319,15 +239,12 @@ function Tile({ fact, wide }: { fact: Fact; wide: boolean }) {
         justifyContent: "center",
         textAlign: "center",
         textTransform: "uppercase",
-        gap: "4px",
+        gap: "6px",
         minWidth: 0,
         overflow: "hidden",
         boxShadow: "0 10px 24px rgba(0, 0, 0, 0.25)"
       }}
     >
-      <div style={{ fontSize: wide ? "26px" : "22px", lineHeight: 1, marginBottom: "2px" }}>
-        {fact.emoji}
-      </div>
       <b style={label}>{fact.top}</b>
       <h2
         {...$.title({
@@ -345,7 +262,7 @@ function Tile({ fact, wide }: { fact: Fact; wide: boolean }) {
       >
         {fact.value}
       </h2>
-      {fact.bottom && <b style={{ ...label, opacity: 0.85 }}>{fact.bottom}</b>}
+      {fact.bottom && <b style={label}>{fact.bottom}</b>}
     </div>
   );
 }
@@ -354,16 +271,12 @@ const OnePager = React.forwardRef((props, ref) => {
   //@ts-ignore
   const data = props.data as WrappedData;
   const you = data.individual;
-  const shown = facts(data).slice(0, 6);
-  const hasSpending = Math.max(0, ...Object.values(you.spendingByDate)) > 0;
-  const paidOnly = !you.totalMoneySpent && !!you.contractorEarnings?.amount;
-  const streak = hasSpending
-    ? longestConsecutiveDates(
-        Object.entries(you.spendingByDate)
-          .filter(([, cents]) => cents > 0)
-          .map(([date]) => date)
-      )
-    : 0;
+  const shown = summaryFacts(data);
+  const streak = longestConsecutiveDates(
+    Object.entries(you.spendingByDate)
+      .filter(([, cents]) => cents > 0)
+      .map(([date]) => date)
+  );
   // Two or fewer facts get a full-width row each; an odd count widens the first.
   const allWide = shown.length <= 2;
   const rows = allWide ? shown.length : Math.ceil(shown.length / 2);
@@ -377,62 +290,62 @@ const OnePager = React.forwardRef((props, ref) => {
         boxSizing: "border-box",
         padding: "24px",
         borderRadius: "16px",
-        display: "grid",
-        gridTemplateColumns: "380px 1fr",
-        gap: "20px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "18px",
         color: $.white,
         background: `radial-gradient(circle at 0% 0%, rgba(236, 55, 80, 0.35), transparent 45%),
           radial-gradient(circle at 100% 100%, rgba(51, 142, 218, 0.3), transparent 50%),
           ${$.dark}`
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: "14px", minHeight: 0 }}>
-        <div>
+      <header style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+        <HCBLogo size={54} />
+        <h1 {...$.title({ fontSize: "40px", lineHeight: 1, margin: 0, color: $.white })}>
+          HCB Wrapped 2026
+        </h1>
+        <div style={{ marginLeft: "auto", textAlign: "right" }}>
+          <div {...$.title({ fontSize: "24px", lineHeight: 1.1, color: $.white })}>
+            HCB by Hack Club
+          </div>
+          <div style={{ fontSize: "14px", color: $.muted, marginTop: "2px" }}>
+            hackclub.com/fiscal-sponsorship
+          </div>
+        </div>
+      </header>
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          display: "grid",
+          gridTemplateColumns: "380px 1fr",
+          gap: "20px"
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: "14px", minHeight: 0 }}>
           <div
             style={{
-              ...label,
-              fontSize: "13px",
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "#fcbec5"
+              background: $.primary,
+              borderRadius: "12px",
+              padding: "14px 18px",
+              boxShadow: "0 10px 24px rgba(0, 0, 0, 0.25)"
             }}
           >
-            🏦 HCB Wrapped 2026
+            <b style={{ ...label, textTransform: "uppercase" }}>
+              {you.firstName} spent this year
+            </b>
+            <div
+              {...$.title({
+                fontWeight: 800,
+                fontSize: "54px",
+                lineHeight: 1.05,
+                marginTop: "4px",
+                color: "#fcbec5"
+              })}
+            >
+              {dollars(you.totalMoneySpent)}
+            </div>
           </div>
-          <h1 {...$.title({ fontSize: "38px", lineHeight: 1.05, margin: "6px 0 0", color: $.white })}>
-            {you.firstName}&apos;s year on HCB
-          </h1>
-        </div>
-        <div
-          style={{
-            background: paidOnly
-              ? "linear-gradient(165deg, #0a5c44 0%, #10845f 60%, #19a874 100%)"
-              : $.primary,
-            borderRadius: "12px",
-            padding: "14px 18px",
-            boxShadow: "0 10px 24px rgba(0, 0, 0, 0.25)"
-          }}
-        >
-          <b style={{ ...label, textTransform: "uppercase" }}>
-            {paidOnly ? "💸 Got paid this year" : "💳 Spent this year"}
-          </b>
-          <div
-            {...$.title({
-              fontWeight: 800,
-              fontSize: "54px",
-              lineHeight: 1.05,
-              marginTop: "4px",
-              color: paidOnly ? "#c8f7dc" : "#fcbec5"
-            })}
-          >
-            {paidOnly
-              ? USDollarNoCents.format(you.contractorEarnings!.amount / 100)
-              : USDollar.format(Math.abs(you.totalMoneySpent / 100))}
-          </div>
-        </div>
-        {!hasSpending && you.contractorEarnings?.amount ? <PayStub data={data} /> : null}
-        {hasSpending && (
           <div
             style={{
               flex: 1,
@@ -445,36 +358,25 @@ const OnePager = React.forwardRef((props, ref) => {
             }}
           >
             <div style={{ ...label, textTransform: "uppercase", marginBottom: "10px", color: $.smoke }}>
-              🔥 Longest spending streak:{" "}
-              <span style={{ color: $.blue, fontWeight: 800 }}>{plural(streak, "day")}</span>
+              Longest spending streak:{" "}
+              <span style={{ color: $.white, fontWeight: 800 }}>{plural(streak, "day")}</span>
             </div>
             <Content data={data} onePager />
           </div>
-        )}
+        </div>
         <div
           style={{
-            ...label,
-            marginTop: "auto",
-            textTransform: "uppercase",
-            letterSpacing: "0.12em",
-            color: $.muted
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gridTemplateRows: `repeat(${rows}, 1fr)`,
+            gap: "14px",
+            minHeight: 0
           }}
         >
-          hcb.hackclub.com · by Hack Club
+          {shown.map((fact, i) => (
+            <Tile key={fact.key} fact={fact} wide={allWide || (i === 0 && shown.length % 2 === 1)} />
+          ))}
         </div>
-      </div>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gridTemplateRows: `repeat(${rows}, 1fr)`,
-          gap: "14px",
-          minHeight: 0
-        }}
-      >
-        {shown.map((fact, i) => (
-          <Tile key={fact.key} fact={fact} wide={allWide || (i === 0 && shown.length % 2 === 1)} />
-        ))}
       </div>
     </div>
   );
