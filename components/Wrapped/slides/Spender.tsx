@@ -11,10 +11,12 @@ import CountUp from "react-countup";
 import { prettifyCategory } from "./HCBTopMerchants";
 import React from "react";
 import { isEmpty } from "../slides";
+import { topMerchantLogo } from "../components/MerchantLogo";
 
 export default function Spender({ data }: SlideProps) {
   const percentile = spentMoreThanPercent(data.individual.ranking);
   const ranking = topSpenderPercent(data.individual.ranking);
+  const logo = topMerchantLogo(data);
 
   return (
     <>
@@ -46,6 +48,7 @@ export default function Spender({ data }: SlideProps) {
             )[0]
           }
           label="They were your top merchant this year"
+          logo={logo}
           background={$.green}
           style$={{
             animate$fadeIn: {

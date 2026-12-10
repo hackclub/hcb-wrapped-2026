@@ -76,6 +76,12 @@ export interface IndividualData {
     words: string[];
     spendingByCategory: SpendingByCategory;
     spendingByMerchant: SpendingByMerchant;
+    // The top merchant's name, and its logo (SVG markup) when YellowPages has
+    // one. Older HCB versions don't send it.
+    topMerchant?: {
+        name: string;
+        icon: string | null;
+    } | null;
     cardGrantCount: number;
     cardGrantAmount: number;
     reimbursementCount: number;
