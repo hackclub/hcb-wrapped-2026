@@ -40,7 +40,7 @@ export default function BestFriend({ data, isPaused }: SlideProps) {
         Your HCB best friend was {data.individual.bestFriend.name} this year.
       </h1>
       <h2 {...$.headline({ marginBottom: $.s4, fontStyle: "italic", color: $.white, marginTop: $.s4, textAlign: 'center' })}>
-        You commented on each other's transactions <CountUp end={data.individual.bestFriend.comments} /> times.
+        You commented on each other's transactions <CountUp end={data.individual.bestFriend.comments} /> time{data.individual.bestFriend.comments === 1 ? "" : "s"}.
       </h2>
       <Background />
       {images && <Snowfall

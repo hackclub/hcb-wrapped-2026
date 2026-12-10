@@ -24,7 +24,7 @@ export default function CardGrants({ data }: SlideProps) {
         </span>{' '}this
         year.
       </h1> 
-      <h2 {...$.headline({ marginBottom: $.s4, fontStyle: "italic", color: $.white, marginTop: $.s4 })}>You were issued <CountUp end={data.individual.cardGrantCount} /> grant cards!</h2>
+      <h2 {...$.headline({ marginBottom: $.s4, fontStyle: "italic", color: $.white, marginTop: $.s4 })}>You were issued <CountUp end={data.individual.cardGrantCount} /> grant card{data.individual.cardGrantCount === 1 ? "" : "s"}!</h2>
 
       <Background />
     </>
