@@ -80,7 +80,7 @@ export default function Wise({ data }: SlideProps) {
           },
         })}
       >
-        You sent <span {...$({ color: "#E2F7D5" })}>$<CountUp end={Math.abs(data.individual.wiseTransferAmount / 100)} /></span> internationally with <span {...$({ color: "#E2F7D5" })}><CountUp end={Math.abs(data.individual.wiseTransferCount)} /></span>&nbsp;Wise&nbsp;transfers!
+        You sent <span {...$({ color: "#E2F7D5" })}>$<CountUp end={Math.abs(data.individual.wiseTransferAmount / 100)} /></span> internationally with <span {...$({ color: "#E2F7D5" })}><CountUp end={Math.abs(data.individual.wiseTransferCount)} /></span>&nbsp;Wise&nbsp;transfer{Math.abs(data.individual.wiseTransferCount) === 1 ? "" : "s"}!
       </h2>
       <div {...$({ textAlign: "center", width: "100%", marginBottom: "-80px" })}>
         <img src="https://wise.com/web-art/assets/illustrations/satellite-platform-large@1x.webp" alt="Wise Illustration" {...$({
