@@ -10,6 +10,7 @@ import {
   topSpenderPercent
 } from "../utils/formatter";
 import HCBLogo from "./HCBLogo";
+import { LogoAndName, topMerchantLogo } from "./MerchantLogo";
 
 // The shareable summary image downloaded from the last slide. It only uses
 // text and local markup: html-to-image has to re-fetch every image, and most
@@ -28,6 +29,8 @@ type Fact = {
   top: string;
   value: string;
   bottom?: string;
+  // SVG markup drawn in the label color, before the value.
+  logo?: string | null;
 };
 
 // Translucent black or white over a tile's color gives a darker or lighter
@@ -84,6 +87,7 @@ export function summaryFacts(data: WrappedData): Fact[] {
       color: darker,
       top: "Top merchant",
       value: merchant[0],
+      logo: topMerchantLogo(data),
       bottom: `${dollars(merchant[1])} spent there`
     });
     list.push({
@@ -217,6 +221,10 @@ const valueSize = (value: string, wide: boolean) => {
   return `${20 * scale}px`;
 };
 
+// A logo about as tall as one line of the value it goes with.
+const logoSize = (value: string, wide: boolean) =>
+  Math.round(parseInt(valueSize(value, wide)) * 0.95);
+
 const label = {
   fontSize: "15px",
   fontWeight: 500,
@@ -225,6 +233,25 @@ const label = {
 };
 
 function Tile({ fact, wide }: { fact: Fact; wide: boolean }) {
+  const value = (
+    <h2
+      {...$.title({
+        fontWeight: 800,
+        fontSize: valueSize(fact.value, wide),
+        lineHeight: 1.05,
+        margin: 0,
+        color: fact.accent || fact.color,
+        overflowWrap: "anywhere",
+        overflow: "hidden",
+        display: "-webkit-box",
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: "vertical"
+      })}
+    >
+      {fact.value}
+    </h2>
+  );
+
   return (
     <div
       style={{
@@ -246,22 +273,18 @@ function Tile({ fact, wide }: { fact: Fact; wide: boolean }) {
       }}
     >
       <b style={label}>{fact.top}</b>
-      <h2
-        {...$.title({
-          fontWeight: 800,
-          fontSize: valueSize(fact.value, wide),
-          lineHeight: 1.05,
-          margin: 0,
-          color: fact.accent || fact.color,
-          overflowWrap: "anywhere",
-          overflow: "hidden",
-          display: "-webkit-box",
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: "vertical"
-        })}
-      >
-        {fact.value}
-      </h2>
+      {fact.logo ? (
+        <LogoAndName
+          svg={fact.logo}
+          size={logoSize(fact.value, wide)}
+          stackedSize={28}
+          minFontSize={18}
+        >
+          {value}
+        </LogoAndName>
+      ) : (
+        value
+      )}
       {fact.bottom && <b style={label}>{fact.bottom}</b>}
     </div>
   );
