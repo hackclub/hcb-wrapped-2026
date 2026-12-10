@@ -24,7 +24,7 @@ export default function Reimbursements({ data }: SlideProps) {
         </span>{' '}this
         year.
       </h1> 
-      <h2 {...$.headline({ marginBottom: $.s4, fontStyle: "italic", color: $.white, marginTop: $.s4 })}>You submitted <CountUp end={data.individual.reimbursementCount} /> reimbursements!</h2>
+      <h2 {...$.headline({ marginBottom: $.s4, fontStyle: "italic", color: $.white, marginTop: $.s4 })}>You submitted <CountUp end={data.individual.reimbursementCount} /> reimbursement{data.individual.reimbursementCount === 1 ? "" : "s"}!</h2>
 
       <Background />
     </>
