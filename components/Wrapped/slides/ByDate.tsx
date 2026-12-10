@@ -9,7 +9,7 @@ import { prettifyCategory } from "./HCBTopMerchants";
 const DAY_MS = 86_400_000;
 
 // Length of the longest run of consecutive calendar days in `dates`.
-const longestConsecutiveDates = (dates: string[]): number => {
+export const longestConsecutiveDates = (dates: string[]): number => {
   const times = dates.map((d) => new Date(d).getTime()).sort((a, b) => a - b);
   const runs = times.reduce<number[]>((acc, curr, i, arr) => {
     if (i > 0 && curr - arr[i - 1] === DAY_MS) acc[acc.length - 1]++;
