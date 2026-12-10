@@ -19,40 +19,115 @@ export function topMerchantLogo(data: WrappedData): string | null {
 }
 
 // The logos are files in our own repository, but they're still markup going
-// into the page, so anything that isn't a plain drawing is turned away.
+// into the page. Rather than clean the markup up with patterns, which can be
+// fooled, parse it and rebuild only the drawing: the elements and attributes
+// below. Anything else (scripts, links, event handlers, comments, doctypes,
+// styles, embedded images) is never copied over.
+const ELEMENTS = new Set([
+  "svg",
+  "g",
+  "path",
+  "circle",
+  "ellipse",
+  "rect",
+  "line",
+  "polyline",
+  "polygon",
+  "defs",
+  "clipPath",
+  "mask",
+  "linearGradient",
+  "radialGradient",
+  "stop"
+]);
+const ATTRIBUTES = new Set([
+  "viewBox",
+  "preserveAspectRatio",
+  "d",
+  "points",
+  "x",
+  "y",
+  "x1",
+  "y1",
+  "x2",
+  "y2",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "width",
+  "height",
+  "transform",
+  "fill",
+  "fill-rule",
+  "fill-opacity",
+  "clip-rule",
+  "clip-path",
+  "mask",
+  "maskUnits",
+  "clipPathUnits",
+  "gradientUnits",
+  "gradientTransform",
+  "offset",
+  "stop-color",
+  "stop-opacity",
+  "opacity",
+  "stroke",
+  "stroke-width",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-opacity",
+  "id"
+]);
+// Attributes that take a color. A handful of logos are drawn in their brand's
+// colors; every shape is drawn in the tile's text color instead, so a logo
+// never clashes with its tile.
+const COLORS = new Set(["fill", "stroke", "stop-color"]);
+// References may only point at shapes inside the logo itself.
+const LOCAL_URL = /^url\(#[\w-]+\)$/;
+const SVG = "http://www.w3.org/2000/svg";
+
 function safeSvg(svg: string): string | null {
-  // Some files open with an XML declaration, a doctype or comments.
-  const markup = svg
-    .replace(/<\?xml[\s\S]*?\?>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->/gi, "")
-    .trim();
-  if (!markup.startsWith("<svg")) return null;
+  if (typeof DOMParser === "undefined") return null;
+  const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
+  const root = parsed.documentElement;
   if (
-    /<script|<foreignObject|\son\w+\s*=|javascript:|<image|href\s*=/i.test(
-      markup
-    )
-  )
+    root.namespaceURI !== SVG ||
+    root.localName !== "svg" ||
+    parsed.querySelector("parsererror")
+  ) {
     return null;
-  return (
-    markup
-      .replace(/<title>[\s\S]*?<\/title>/i, "")
-      // A handful of logos are drawn in their brand's colors; draw every
-      // shape in the tile's text color instead, so a logo never clashes.
-      .replace(
-        /(fill|stroke)="(#[0-9a-f]{3,8}|rgba?\([^)]*\)|black|white)"/gi,
-        '$1="currentColor"'
-      )
-      .replace(
-        /(fill|stroke)\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\)|black|white)/gi,
-        "$1:currentColor"
-      )
-      // Then set the size and the default fill on the outer <svg>, replacing
-      // any fill it already has (some set fill="none" and fill each shape).
-      .replace(/^<svg([^>]*?)\sfill="[^"]*"/, "<svg$1")
-      .replace(
-        /^<svg/,
-        '<svg fill="currentColor" width="100%" height="100%" aria-hidden="true"'
-      )
-  );
+  }
+
+  const copy = (from: Element): Element | null => {
+    if (from.namespaceURI !== SVG || !ELEMENTS.has(from.localName)) return null;
+    const to = document.createElementNS(SVG, from.localName);
+    for (const { name, value } of Array.from(from.attributes)) {
+      if (!ATTRIBUTES.has(name) || /^\s*javascript:/i.test(value)) continue;
+      if (/url\(/i.test(value) && !LOCAL_URL.test(value.trim())) continue;
+      const color =
+        COLORS.has(name) && value !== "none" && !LOCAL_URL.test(value.trim());
+      to.setAttribute(name, color ? "currentColor" : value);
+    }
+    for (const child of Array.from(from.children)) {
+      const kept = copy(child);
+      if (kept) to.appendChild(kept);
+    }
+    return to;
+  };
+
+  const clean = copy(root)!;
+  // Size the logo to its box, and fill it with the tile's text color unless
+  // its own shapes say otherwise (some set fill="none" here and fill each
+  // shape instead).
+  clean.removeAttribute("fill");
+  clean.setAttribute("fill", "currentColor");
+  clean.setAttribute("width", "100%");
+  clean.setAttribute("height", "100%");
+  clean.setAttribute("aria-hidden", "true");
+  return new XMLSerializer().serializeToString(clean);
 }
 
 export default function MerchantLogo({
